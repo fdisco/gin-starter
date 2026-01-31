@@ -1,0 +1,156 @@
+# ===========================================
+# Docker Compose - 生产环境配置
+# ===========================================
+
+version: "3.8"
+
+services:
+  # Go 应用服务
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ginstarter-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # 通过环境变量覆盖配置
+      - APP_SERVER_PORT=8080
+      - APP_MYSQL_HOST=mysql
+      - APP_MYSQL_PORT=3306
+      - APP_MYSQL_USERNAME=root
+      - APP_MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD:-gin_starter123}
+      - APP_MYSQL_DATABASE=gin_starter
+      - APP_REDIS_HOST=redis
+      - APP_REDIS_PORT=6379
+      - APP_REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - APP_RABBITMQ_HOST=rabbitmq
+      - APP_RABBITMQ_PORT=5672
+      - APP_RABBITMQ_USERNAME=${RABBITMQ_USER:-admin}
+      - APP_RABBITMQ_PASSWORD=${RABBITMQ_PASS:-admin123}
+      - APP_JWT_SECRET=${JWT_SECRET:-your-secret-key-change-in-production}
+    volumes:
+      # 日志持久化
+      - ./storage/logs:/app/storage/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - ginstarter-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: ginstarter-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-gin_starter123}
+      - MYSQL_DATABASE=gin_template
+      - MYSQL_USER=${MYSQL_USER:-ginstarter}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-gin_starter123}
+      - TZ=Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./scripts/mysql-init:/docker-entrypoint-initdb.d
+    command: >
+      --default-authentication-plugin=mysql_native_password
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --innodb_buffer_pool_size=256M
+    networks:
+      - ginstarter-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-gin_starter123}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: ginstarter-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      --requirepass ${REDIS_PASSWORD:-}
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    networks:
+      - ginstarter-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ 消息队列
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ginstarter-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"     # AMQP 端口
+      - "15672:15672"   # Management UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER:-admin}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS:-admin123}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - ginstarter-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 30s
+      retries: 3
+
+  # Nginx 反向代理（可选）
+  nginx:
+    image: nginx:alpine
+    container_name: ginstarter-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./scripts/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./scripts/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./storage/logs/nginx:/var/log/nginx
+    depends_on:
+      - app
+    networks:
+      - ginstarter-network
+    profiles:
+      - with-nginx
+
+# 数据卷
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+  rabbitmq-data:
+    driver: local
+
+# 网络
+networks:
+  ginstarter-network:
+    driver: bridge

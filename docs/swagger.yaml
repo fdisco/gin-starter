@@ -1,0 +1,790 @@
+basePath: /
+definitions:
+  handler.HelloResponse:
+    properties:
+      env:
+        example: dev
+        type: string
+      message:
+        example: Hello, Gopher!
+        type: string
+    type: object
+  handler.LoginRequest:
+    properties:
+      password:
+        example: "123456"
+        type: string
+      username:
+        example: admin
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  handler.PingResponse:
+    properties:
+      status:
+        example: ok
+        type: string
+      timestamp:
+        example: "2026-01-31 21:28:34"
+        type: string
+      version:
+        example: v1.0.0
+        type: string
+    type: object
+  handler.QueryRequest:
+    properties:
+      id:
+        example: 1
+        minimum: 1
+        type: integer
+      name:
+        example: 张三
+        type: string
+    required:
+    - id
+    - name
+    type: object
+  handler.RabbitMQExchangeRequest:
+    properties:
+      exchange:
+        example: demo_exchange
+        type: string
+      message:
+        example: Hello Exchange!
+        type: string
+      routing_key:
+        example: demo.key
+        type: string
+    required:
+    - exchange
+    - message
+    type: object
+  handler.RabbitMQSendRequest:
+    properties:
+      message:
+        example: Hello RabbitMQ!
+        type: string
+      queue:
+        example: demo_queue
+        type: string
+    required:
+    - message
+    - queue
+    type: object
+  handler.RedisSetRequest:
+    properties:
+      key:
+        example: name
+        type: string
+      ttl:
+        description: 过期时间（秒），0 表示永不过期
+        example: 60
+        type: integer
+      value:
+        example: John
+        type: string
+    required:
+    - key
+    - value
+    type: object
+  handler.RegisterRequest:
+    properties:
+      nickname:
+        example: Test User
+        type: string
+      password:
+        example: "123456"
+        minLength: 6
+        type: string
+      username:
+        example: testuser
+        maxLength: 20
+        minLength: 3
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  handler.TokenResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIs...
+        type: string
+      expires_in:
+        example: 86400
+        type: integer
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIs...
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+    type: object
+  handler.UserInfo:
+    properties:
+      id:
+        example: 1
+        type: integer
+      nickname:
+        example: Admin User
+        type: string
+      role:
+        example: admin
+        type: string
+      username:
+        example: admin
+        type: string
+    type: object
+  response.PageData:
+    properties:
+      list:
+        description: 数据列表
+      page:
+        description: 当前页码
+        type: integer
+      page_size:
+        description: 每页数量
+        type: integer
+      total:
+        description: 总记录数
+        type: integer
+      total_pages:
+        description: 总页数
+        type: integer
+    type: object
+  response.Response:
+    properties:
+      code:
+        description: 业务状态码
+        type: integer
+      data:
+        description: 数据
+      message:
+        description: 提示信息
+        type: string
+    type: object
+externalDocs:
+  description: OpenAPI Specification
+  url: https://swagger.io/specification/
+host: localhost:8080
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+    url: https://github.com/yourname/gin-practice/issues
+  description: Gin 框架模板项目 API 文档
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: https://github.com/yourname/gin-practice
+  title: Gin Template API
+  version: 1.0.0
+paths:
+  /admin/dashboard:
+    get:
+      consumes:
+      - application/json
+      description: 只有管理员角色才能访问的接口
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 访问成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 管理员接口
+      tags:
+      - 管理
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户登录接口，成功后返回 JWT Token
+      parameters:
+      - description: 登录信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.TokenResponse'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 用户名或密码错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 用户登录
+      tags:
+      - 认证
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 使用刷新令牌获取新的 Access Token
+      parameters:
+      - description: 刷新令牌
+        example: '"eyJhbGciOiJIUzI1NiIs..."'
+        in: query
+        name: refresh_token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 刷新成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.TokenResponse'
+              type: object
+        "401":
+          description: 刷新令牌无效
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 刷新 Token
+      tags:
+      - 认证
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: 用户注册接口
+      parameters:
+      - description: 注册信息
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 注册成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.TokenResponse'
+              type: object
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "409":
+          description: 用户名已存在
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 用户注册
+      tags:
+      - 认证
+  /demo/error:
+    get:
+      consumes:
+      - application/json
+      description: 演示各种类型的错误响应，包括 400/401/403/404/500
+      parameters:
+      - default: param
+        description: 错误类型
+        enum:
+        - param
+        - auth
+        - forbidden
+        - notfound
+        - server
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 操作失败（通用错误）
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "403":
+          description: 禁止访问
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: 资源不存在
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 错误响应示例
+      tags:
+      - 示例
+  /demo/page:
+    get:
+      consumes:
+      - application/json
+      description: 演示分页数据返回格式，包含列表、总数、页码等信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分页数据
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/response.PageData'
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 分页响应示例
+      tags:
+      - 示例
+  /demo/rabbitmq/consume:
+    post:
+      consumes:
+      - application/json
+      description: 开始消费指定队列的消息（非阻塞，后台运行）
+      parameters:
+      - description: 队列名
+        example: '"demo_queue"'
+        in: query
+        name: queue
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 开始消费
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: RabbitMQ 开始消费消息
+      tags:
+      - RabbitMQ
+  /demo/rabbitmq/exchange:
+    post:
+      consumes:
+      - application/json
+      description: 发送消息到指定交换机
+      parameters:
+      - description: 消息参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.RabbitMQExchangeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 发送成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: RabbitMQ 发送消息到交换机
+      tags:
+      - RabbitMQ
+  /demo/rabbitmq/send:
+    post:
+      consumes:
+      - application/json
+      description: 发送消息到指定队列（使用默认交换机）
+      parameters:
+      - description: 消息参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.RabbitMQSendRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 发送成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: RabbitMQ 发送消息到队列
+      tags:
+      - RabbitMQ
+  /demo/rabbitmq/stats:
+    get:
+      consumes:
+      - application/json
+      description: 检查 RabbitMQ 连接状态
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 连接正常
+          schema:
+            $ref: '#/definitions/response.Response'
+        "503":
+          description: 连接不可用
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: RabbitMQ 状态检查
+      tags:
+      - RabbitMQ
+  /demo/raw:
+    get:
+      consumes:
+      - application/json
+      description: 直接返回数据，不使用统一响应格式包装（仅用于特殊场景）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 原始数据
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 原始响应示例
+      tags:
+      - 示例
+  /demo/redis/del:
+    delete:
+      consumes:
+      - application/json
+      description: 从 Redis 中删除键
+      parameters:
+      - description: 键名
+        example: '"name"'
+        in: query
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 删除成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Redis 删除键
+      tags:
+      - Redis
+  /demo/redis/get:
+    get:
+      consumes:
+      - application/json
+      description: 从 Redis 中获取键值
+      parameters:
+      - description: 键名
+        example: '"name"'
+        in: query
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "404":
+          description: 键不存在
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Redis 获取键值
+      tags:
+      - Redis
+  /demo/redis/set:
+    post:
+      consumes:
+      - application/json
+      description: 向 Redis 中设置键值对，支持设置过期时间
+      parameters:
+      - description: 设置参数
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handler.RedisSetRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 设置成功
+          schema:
+            $ref: '#/definitions/response.Response'
+        "400":
+          description: 参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Redis 设置键值
+      tags:
+      - Redis
+  /demo/redis/stats:
+    get:
+      consumes:
+      - application/json
+      description: 获取 Redis 连接池统计信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 统计信息
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Redis 统计信息
+      tags:
+      - Redis
+  /hello:
+    get:
+      consumes:
+      - application/json
+      description: 返回欢迎信息，支持通过 name 参数自定义称呼
+      parameters:
+      - default: World
+        description: 用户名称
+        example: Gopher
+        in: query
+        name: name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.HelloResponse'
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 欢迎信息
+      tags:
+      - 基础
+  /ping:
+    get:
+      consumes:
+      - application/json
+      description: 服务器健康检查接口，返回服务当前状态、时间戳和版本信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 服务正常运行
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.PingResponse'
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 健康检查
+      tags:
+      - 基础
+  /test/abort:
+    get:
+      consumes:
+      - application/json
+      description: 演示使用 AbortWithError 中止请求并返回 403 错误
+      produces:
+      - application/json
+      responses:
+        "403":
+          description: 权限不足
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Abort 错误示例
+      tags:
+      - 测试
+  /test/bind:
+    get:
+      consumes:
+      - application/json
+      description: 演示参数校验和绑定，ID 必须大于等于 1，Name 不能为空
+      parameters:
+      - description: 用户ID
+        example: 1
+        in: query
+        minimum: 1
+        name: id
+        required: true
+        type: integer
+      - description: 用户名
+        example: 张三
+        in: query
+        name: name
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 绑定成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.QueryRequest'
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 参数绑定示例
+      tags:
+      - 示例
+  /test/panic:
+    get:
+      consumes:
+      - application/json
+      description: 触发 nil map assignment panic，测试全局恢复中间件是否能正确处理
+      produces:
+      - application/json
+      responses:
+        "500":
+          description: 服务器内部错误（panic 被恢复）
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Panic 测试（nil map）
+      tags:
+      - 测试
+  /test/panic-msg:
+    get:
+      consumes:
+      - application/json
+      description: 触发带有自定义消息的 panic，测试 panic 信息捕获
+      produces:
+      - application/json
+      responses:
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: Panic 测试（自定义消息）
+      tags:
+      - 测试
+  /user/profile:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前登录用户的信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.UserInfo'
+              type: object
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - Bearer: []
+      summary: 获取用户信息
+      tags:
+      - 用户
+schemes:
+- http
+- https
+securityDefinitions:
+  Bearer:
+    description: 请在 Authorization 头部以 'Bearer {token}' 的格式传入 JWT Token
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

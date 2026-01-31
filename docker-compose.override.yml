@@ -1,0 +1,26 @@
+# ===========================================
+# Docker Compose Override - 本地开发覆盖配置
+# 自动被 docker-compose 加载，用于本地开发自定义
+# ===========================================
+
+version: "3.8"
+
+services:
+  app:
+    build:
+      dockerfile: Dockerfile.dev
+    volumes:
+      # 挂载源代码实现热重载
+      - .:/app
+      # 排除这些目录，使用容器内的版本
+      - /app/tmp
+      - /app/vendor
+    environment:
+      - APP_SERVER_MODE=debug
+      - APP_LOG_LEVEL=debug
+      - APP_LOG_FORMAT=console
+    ports:
+      - "8080:8080"
+      # Air 调试端口
+      - "2345:2345"
+    command: ["air", "-c", ".air.toml"]
