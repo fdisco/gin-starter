@@ -20,8 +20,8 @@ services:
       - APP_MYSQL_HOST=mysql
       - APP_MYSQL_PORT=3306
       - APP_MYSQL_USERNAME=root
-      - APP_MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD:-gin_starter123}
-      - APP_MYSQL_DATABASE=gin_starter
+      - APP_MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD:-rootpass}
+      - APP_MYSQL_DATABASE=${MYSQL_DATABASE:-testdb}
       - APP_REDIS_HOST=redis
       - APP_REDIS_PORT=6379
       - APP_REDIS_PASSWORD=${REDIS_PASSWORD:-}
@@ -57,10 +57,10 @@ services:
     ports:
       - "3306:3306"
     environment:
-      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-gin_starter123}
-      - MYSQL_DATABASE=gin_template
-      - MYSQL_USER=${MYSQL_USER:-ginstarter}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-gin_starter123}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-rootpass}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-testdb}
+      - MYSQL_USER=${MYSQL_USER:-testuser}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-testpass}
       - TZ=Asia/Shanghai
     volumes:
       - mysql-data:/var/lib/mysql
@@ -73,7 +73,7 @@ services:
     networks:
       - ginstarter-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-gin_starter123}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
       interval: 10s
       timeout: 5s
       retries: 5

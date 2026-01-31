@@ -14,10 +14,10 @@ services:
     ports:
       - "3306:3306"
     environment:
-      - MYSQL_ROOT_PASSWORD=123456
-      - MYSQL_DATABASE=gin_starter
-      - MYSQL_USER=ginstarter
-      - MYSQL_PASSWORD=ginstarter123
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=testdb
+      - MYSQL_USER=testuser
+      - MYSQL_PASSWORD=testpass
       - TZ=Asia/Shanghai
     volumes:
       - mysql-data-dev:/var/lib/mysql
@@ -29,7 +29,7 @@ services:
     networks:
       - ginstarter-dev-network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpass"]
       interval: 10s
       timeout: 5s
       retries: 5

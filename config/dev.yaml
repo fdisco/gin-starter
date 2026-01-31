@@ -21,7 +21,7 @@ mysql:
   port: 3306              # 端口
   username: "root"        # 用户名
   password: "123456"      # 密码
-  database: "gin_starter" # 数据库名
+  database: "testdb" # 数据库名
   charset: "utf8mb4"      # 字符集
   max_open_conns: 100     # 最大连接数
   max_idle_conns: 10      # 最大空闲连接数

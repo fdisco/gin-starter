@@ -4,12 +4,12 @@
 -- ===========================================
 
 -- 创建数据库（如果不存在）
-CREATE DATABASE IF NOT EXISTS gin_starter 
+CREATE DATABASE IF NOT EXISTS testdb 
     DEFAULT CHARACTER SET utf8mb4 
     DEFAULT COLLATE utf8mb4_unicode_ci;
 
 -- 使用数据库
-USE gin_starter;
+USE testdb;
 
 -- 创建用户表（示例）
 CREATE TABLE IF NOT EXISTS users (
