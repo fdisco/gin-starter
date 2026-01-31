@@ -17,10 +17,10 @@ log:
 
 # MySQL 配置
 mysql:
-  host: "127.0.0.1"       # 主机地址
+  host: "localhost"       # 主机地址
   port: 3306              # 端口
-  username: "root"        # 用户名
-  password: "123456"      # 密码
+  username: "testuser"        # 用户名
+  password: "testpass"      # 密码
   database: "testdb" # 数据库名
   charset: "utf8mb4"      # 字符集
   max_open_conns: 100     # 最大连接数
