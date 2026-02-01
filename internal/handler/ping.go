@@ -11,7 +11,7 @@ import (
 type PingResponse struct {
 	Status    string `json:"status" example:"ok"`
 	Timestamp string `json:"timestamp" example:"2026-01-31 21:28:34"`
-	Version   string `json:"version" example:"v1.0.0"`
+	Version   string `json:"version" example:"v1.0.1"`
 }
 
 // PingHandler 处理健康检查请求
@@ -30,7 +30,7 @@ func PingHandler(c *gin.Context) {
 	resp := PingResponse{
 		Status:    "ok",
 		Timestamp: c.GetString("now"),
-		Version:   "v1.0.0",
+		Version:   "v1.0.1",
 	}
 
 	response.Success(c, resp)

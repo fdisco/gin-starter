@@ -2,7 +2,7 @@
 
 # 变量定义
 APP_NAME=ginstarter
-VERSION=$(shell git describe --tags --always --dirty 2>/dev/null || echo "v1.0.0")
+VERSION=$(shell git describe --tags --always --dirty 2>/dev/null || echo "v1.0.1")
 BUILD_TIME=$(shell date +"%Y-%m-%d %H:%M:%S")
 GIT_COMMIT=$(shell git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 LDFLAGS=-ldflags "-X main.Version=$(VERSION) -X main.BuildTime='$(BUILD_TIME)' -X main.GitCommit=$(GIT_COMMIT)"

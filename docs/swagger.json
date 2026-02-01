@@ -17,7 +17,7 @@
             "name": "MIT",
             "url": "https://opensource.org/licenses/MIT"
         },
-        "version": "1.0.0"
+        "version": "1.0.1"
     },
     "host": "localhost:8080",
     "basePath": "/",
@@ -1008,7 +1008,7 @@
                 },
                 "version": {
                     "type": "string",
-                    "example": "v1.0.0"
+                    "example": "v1.0.1"
                 }
             }
         },

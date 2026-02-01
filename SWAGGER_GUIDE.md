@@ -20,7 +20,7 @@ http://localhost:8080/swagger/index.html
 
 ### 顶部信息栏
 - **标题**：Gin Practice API
-- **版本**：1.0.0
+- **版本**：1.0.1
 - **描述**：Gin 框架模板项目 API 文档
 - **服务地址**：localhost:8080
 
@@ -64,7 +64,7 @@ http://localhost:8080/swagger/index.html
   "data": {
     "status": "ok",
     "timestamp": "2026-01-31 21:38:34",
-    "version": "v1.0.0"
+    "version": "v1.0.1"
   }
 }
 ```

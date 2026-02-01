@@ -1,5 +1,5 @@
 // @title                      Gin Template API
-// @version                    1.0.0
+// @version                    1.0.1
 // @description               Gin 框架模板项目 API 文档
 // @termsOfService            https://github.com/yourname/gin-practice
 

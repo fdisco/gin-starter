@@ -96,7 +96,7 @@ make help
 # 构建并打包（含配置文件）
 make package
 
-# 输出：dist/ginstarter-v1.0.0-linux-amd64.tar.gz
+# 输出：dist/ginstarter-v1.0.1-linux-amd64.tar.gz
 ```
 
 ### 开发命令
@@ -135,13 +135,13 @@ make clean
 go build -o ginstarter main.go
 
 # 带版本信息的构建
-go build -ldflags "-X main.Version=v1.0.0" -o ginstarter main.go
+go build -ldflags "-X main.Version=v1.0.1" -o ginstarter main.go
 ```
 
 ### 带详细版本信息的构建
 
 ```bash
-VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "v1.0.0")
+VERSION=$(git describe --tags --always --dirty 2>/dev/null || echo "v1.0.1")
 BUILD_TIME=$(date +"%Y-%m-%d %H:%M:%S")
 GIT_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
@@ -228,7 +228,7 @@ ls -lh ginstarter-${VERSION}-linux-amd64.tar.gz
 打包后的目录结构：
 
 ```
-ginstarter-v1.0.0/
+ginstarter-v1.0.1/
 ├── ginstarter          # 可执行文件
 ├── config/              # 配置文件
 │   ├── dev.yaml
@@ -363,7 +363,7 @@ make docker-db-restore FILE=backup_20240101_120000.sql
 
 ```bash
 # 构建生产镜像
-docker build -t ginstarter:v1.0.0 -t ginstarter:latest .
+docker build -t ginstarter:v1.0.1 -t ginstarter:latest .
 
 # 构建开发镜像
 docker build -f Dockerfile.dev -t ginstarter:dev .

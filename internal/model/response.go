@@ -12,7 +12,7 @@ type Response struct {
 type PingResponse struct {
 	Status    string `json:"status" example:"ok"`                   // 状态
 	Timestamp string `json:"timestamp" example:"2026-01-31 21:28:34"` // 时间戳
-	Version   string `json:"version" example:"v1.0.0"`              // 版本
+	Version   string `json:"version" example:"v1.0.1"`              // 版本
 }
 
 // HelloResponse 欢迎信息响应

@@ -30,7 +30,7 @@ definitions:
         example: "2026-01-31 21:28:34"
         type: string
       version:
-        example: v1.0.0
+        example: v1.0.1
         type: string
     type: object
   handler.QueryRequest:
@@ -180,7 +180,7 @@ info:
     url: https://opensource.org/licenses/MIT
   termsOfService: https://github.com/yourname/gin-practice
   title: Gin Template API
-  version: 1.0.0
+  version: 1.0.1
 paths:
   /admin/dashboard:
     get:
