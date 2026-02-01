@@ -62,8 +62,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      - RABBITMQ_DEFAULT_USER=guest
-      - RABBITMQ_DEFAULT_PASS=guest
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=adminpass
     volumes:
       - rabbitmq-data-dev:/var/lib/rabbitmq
     networks:
@@ -74,6 +74,29 @@ services:
       timeout: 30s
       retries: 3
 
+  # PostgreSQL 数据库
+  postgresql:
+    image: postgres:16-alpine
+    container_name: ginstarter-postgresql-dev
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=testdb
+      - TZ=Asia/Shanghai
+    volumes:
+      - postgresql-data-dev:/var/lib/postgresql/data
+    networks:
+      - ginstarter-dev-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
 # 数据卷
 volumes:
   mysql-data-dev:
@@ -81,6 +104,8 @@ volumes:
   redis-data-dev:
     driver: local
   rabbitmq-data-dev:
+    driver: local
+  postgresql-data-dev:
     driver: local
 
 # 网络

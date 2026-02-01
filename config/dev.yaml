@@ -17,12 +17,27 @@ log:
 
 # MySQL 配置
 mysql:
+  enabled: true           # 是否启用
   host: "localhost"       # 主机地址
   port: 3306              # 端口
-  username: "testuser"        # 用户名
-  password: "testpass"      # 密码
-  database: "testdb" # 数据库名
+  username: "testuser"    # 用户名
+  password: "testpass"    # 密码
+  database: "testdb"      # 数据库名
   charset: "utf8mb4"      # 字符集
+  max_open_conns: 100     # 最大连接数
+  max_idle_conns: 10      # 最大空闲连接数
+  conn_max_lifetime: 3600 # 连接最大生命周期(秒)
+  log_mode: true          # 是否开启 SQL 日志
+
+# PostgreSQL 配置
+postgresql:
+  enabled: false          # 是否启用
+  host: "localhost"       # 主机地址
+  port: 5432              # 端口
+  username: "postgres"    # 用户名
+  password: "postgres"    # 密码
+  database: "testdb"      # 数据库名
+  ssl_mode: "disable"     # SSL模式: disable/require/verify-ca/verify-full
   max_open_conns: 100     # 最大连接数
   max_idle_conns: 10      # 最大空闲连接数
   conn_max_lifetime: 3600 # 连接最大生命周期(秒)
@@ -30,6 +45,7 @@ mysql:
 
 # Redis 配置
 redis:
+  enabled: true           # 是否启用
   host: "127.0.0.1"       # 主机地址
   port: 6379              # 端口
   password: ""            # 密码（无密码留空）
@@ -47,10 +63,11 @@ jwt:
 
 # RabbitMQ 配置
 rabbitmq:
+  enabled: false          # 是否启用
   host: "127.0.0.1"       # 主机地址
   port: 5672              # 端口
-  username: "guest"       # 用户名
-  password: "guest"       # 密码
+  username: "admin"       # 用户名
+  password: "adminpass"   # 密码
   vhost: "/"              # 虚拟主机
   heartbeat: 10           # 心跳间隔(秒)
   reconnect_delay: 5      # 重连延迟(秒)

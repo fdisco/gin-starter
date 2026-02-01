@@ -40,6 +40,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      postgresql:
+        condition: service_healthy
     networks:
       - ginstarter-network
     healthcheck:
@@ -122,6 +124,29 @@ services:
       timeout: 30s
       retries: 3
 
+  # PostgreSQL 数据库
+  postgresql:
+    image: postgres:16-alpine
+    container_name: ginstarter-postgresql
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-testdb}
+      - TZ=Asia/Shanghai
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    networks:
+      - ginstarter-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-testdb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   # Nginx 反向代理（可选）
   nginx:
     image: nginx:alpine
@@ -148,6 +173,8 @@ volumes:
   redis-data:
     driver: local
   rabbitmq-data:
+    driver: local
+  postgresql-data:
     driver: local
 
 # 网络

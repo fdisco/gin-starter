@@ -76,26 +76,49 @@ func main() {
 	logger.Info("JWT initialized successfully")
 
 	// 初始化 MySQL
-	if err := database.InitMySQL(&cfg.MySQL); err != nil {
-		logger.Fatalf("Failed to init MySQL: %v", err)
+	if cfg.MySQL.Enabled {
+		if err := database.InitMySQL(&cfg.MySQL); err != nil {
+			logger.Fatalf("Failed to init MySQL: %v", err)
+		}
+		defer database.CloseMySQL()
+		logger.Info("MySQL initialized successfully")
+	} else {
+		logger.Info("MySQL is disabled, skipping initialization")
 	}
-	defer database.CloseMySQL()
-	logger.Info("MySQL initialized successfully")
+
+	// 初始化 PostgreSQL
+	if cfg.PostgreSQL.Enabled {
+		if err := database.InitPostgreSQL(&cfg.PostgreSQL); err != nil {
+			logger.Fatalf("Failed to init PostgreSQL: %v", err)
+		}
+		defer database.ClosePostgreSQL()
+		logger.Info("PostgreSQL initialized successfully")
+	} else {
+		logger.Info("PostgreSQL is disabled, skipping initialization")
+	}
 
 	// 初始化 Redis
-	if err := database.InitRedis(&cfg.Redis); err != nil {
-		logger.Fatalf("Failed to init Redis: %v", err)
+	if cfg.Redis.Enabled {
+		if err := database.InitRedis(&cfg.Redis); err != nil {
+			logger.Fatalf("Failed to init Redis: %v", err)
+		}
+		defer database.CloseRedis()
+		logger.Info("Redis initialized successfully")
+	} else {
+		logger.Info("Redis is disabled, skipping initialization")
 	}
-	defer database.CloseRedis()
-	logger.Info("Redis initialized successfully")
 
 	// 初始化 RabbitMQ
-	if err := database.InitRabbitMQ(&cfg.RabbitMQ); err != nil {
-		logger.Warnf("Failed to init RabbitMQ: %v", err)
-		logger.Warn("RabbitMQ not available, some features may not work")
+	if cfg.RabbitMQ.Enabled {
+		if err := database.InitRabbitMQ(&cfg.RabbitMQ); err != nil {
+			logger.Warnf("Failed to init RabbitMQ: %v", err)
+			logger.Warn("RabbitMQ not available, some features may not work")
+		} else {
+			defer database.CloseRabbitMQ()
+			logger.Info("RabbitMQ initialized successfully")
+		}
 	} else {
-		defer database.CloseRabbitMQ()
-		logger.Info("RabbitMQ initialized successfully")
+		logger.Info("RabbitMQ is disabled, skipping initialization")
 	}
 
 	logger.Info("Swagger UI: http://localhost:" + fmt.Sprintf("%d", cfg.Server.Port) + "/swagger/index.html")

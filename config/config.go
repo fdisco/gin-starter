@@ -34,12 +34,13 @@ type LogConfig struct {
 
 // Config 总配置
 type Config struct {
-	Server   ServerConfig   `mapstructure:"server"`
-	Log      LogConfig      `mapstructure:"log"`
-	MySQL    MySQLConfig    `mapstructure:"mysql"`
-	Redis    RedisConfig    `mapstructure:"redis"`
-	RabbitMQ RabbitMQConfig `mapstructure:"rabbitmq"`
-	JWT      JWTConfig      `mapstructure:"jwt"`
+	Server     ServerConfig     `mapstructure:"server"`
+	Log        LogConfig        `mapstructure:"log"`
+	MySQL      MySQLConfig      `mapstructure:"mysql"`
+	Redis      RedisConfig      `mapstructure:"redis"`
+	RabbitMQ   RabbitMQConfig   `mapstructure:"rabbitmq"`
+	PostgreSQL PostgreSQLConfig `mapstructure:"postgresql"`
+	JWT        JWTConfig        `mapstructure:"jwt"`
 }
 
 // Load 加载配置文件
